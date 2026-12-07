@@ -1,0 +1,51 @@
+{% extends "layouts.app" %}
+
+{% block title %}Log in — {{ app_name }}{% endblock %}
+
+{% block content %}
+    <div class="login-page">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>Welcome</h1>
+                <p>Sign in to continue</p>
+            </div>
+
+            <form method="POST" action="/login" class="login-form">
+                {{ csrf_field() }}
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        value="{{ old("username") }}"
+                        placeholder="Enter your username"
+                        class="{{ "invalid" if error("username") }}"
+                        required
+                    >
+                    {% if error("username") %}
+                        <p class="field-error">{{ error("username") }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        class="{{ "invalid" if error("password") }}"
+                        required
+                    >
+                    {% if error("password") %}
+                        <p class="field-error">{{ error("password") }}</p>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn btn-primary">Log in</button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

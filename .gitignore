@@ -1,0 +1,18 @@
+# Rust
+/target
+/.cargo/config.local.toml
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# SQLite
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# OS
+.DS_Store
+Thumbs.db
+/docs/

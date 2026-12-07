@@ -1,0 +1,11 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ status }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+    <div class="not-found-page">
+        <h1>{{ status }}</h1>
+        <p>{{ message|default("You do not have permission to perform this action") }}</p>
+        <a href="/users" class="btn btn-primary">Back to users</a>
+    </div>
+{% endblock %}

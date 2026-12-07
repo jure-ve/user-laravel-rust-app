@@ -1,0 +1,11 @@
+{% extends "layouts.app" %}
+
+{% block title %}{{ status }} — {{ app_name }}{% endblock %}
+
+{% block content %}
+    <div class="not-found-page">
+        <h1>{{ status }}</h1>
+        <p>{{ message|default("Page not found") }}</p>
+        <a href="/" class="btn btn-primary">Back to home</a>
+    </div>
+{% endblock %}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}{{ app_name }}{% endblock %}</title>
+        <link rel="stylesheet" href="/css/app.css">
+    </head>
+    <body>
+        <div class="app-container">
+            <nav class="main-nav">
+                <div class="nav-brand">
+                    <a href="/">User App</a>
+                </div>
+                <div class="nav-links">
+                    {% if auth_user is defined and auth_user is not none %}
+                        <span class="nav-user">
+                            Hello, {{ auth_user.username }}
+                            {% if auth_user.role == "admin" %}
+                                <span class="role-badge role-admin">admin</span>
+                            {% endif %}
+                        </span>
+                        <a href="/users" class="nav-link">Users</a>
+                        <form method="POST" action="/logout" class="inline-form">
+                            {{ csrf_field() }}
+                            <button type="submit" class="btn btn-sm btn-secondary">Log out</button>
+                        </form>
+                    {% else %}
+                        <a href="/login" class="nav-link">Log in</a>
+                    {% endif %}
+                </div>
+            </nav>
+
+            <main class="main-content">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="main-footer">
+                <p>User App — Laravel for Rust</p>
+            </footer>
+        </div>
+    </body>
+</html>
