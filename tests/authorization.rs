@@ -1,5 +1,6 @@
 use app::models::{User, UserPolicy, UserRole};
 use laravel::model::create;
+use laravel::rate_limit::TooManyAttempts;
 use laravel::testing::prelude::*;
 
 async fn create_admin_and_user() -> laravel::Result<(User, User)> {
@@ -497,7 +498,7 @@ async fn login_and_admin_management_views_render(app: Application) -> laravel::R
 }
 
 #[laravel::test]
-async fn mutation_without_valid_csrf_token_is_rejected(app: Application) -> laravel::Result<()> {
+async fn cross_site_mutation_is_rejected(app: Application) -> laravel::Result<()> {
     let (admin, regular) = create_admin_and_user().await?;
 
     app.delete(format!("/users/{}", regular.id))
@@ -620,6 +621,113 @@ async fn login_rotates_session_id_and_sets_secure_cookie_attributes(app: Applica
     assert_ne!(before_session_id, after_session_id);
     assert!(after_cookie.contains("HttpOnly"));
     assert!(after_cookie.contains("SameSite=Lax"));
+
+    Ok(())
+}
+
+fn app_with_database_sessions() -> Application {
+    app::testing::configure()
+        .with_env("SESSION_DRIVER", "database")
+        .create()
+}
+
+#[laravel::test(app = app_with_database_sessions)]
+async fn deleting_a_user_removes_their_database_sessions(app: Application) -> laravel::Result<()> {
+    let _admin = create!(User {
+        username: "admin_db_sess",
+        email: "admin_db_sess@example.com",
+        password: "password",
+        role: UserRole::Admin,
+    })
+    .await?;
+
+    let regular = create!(User {
+        username: "alice_db_sess",
+        email: "alice_db_sess@example.com",
+        password: "password",
+        role: UserRole::User,
+    })
+    .await?;
+
+    let alice_login = app
+        .post("/login")
+        .form([("username", "alice_db_sess"), ("password", "password")])
+        .await;
+    alice_login.assert_redirect_to("/users");
+
+    app.assert_database_has("sessions", json!({ "user_id": regular.id }))
+        .await;
+
+    let admin_login = app
+        .post("/login")
+        .form([("username", "admin_db_sess"), ("password", "password")])
+        .await;
+    admin_login.assert_redirect_to("/users");
+
+    app.delete(format!("/users/{}", regular.id))
+        .with_cookies_from(&admin_login)
+        .header("accept", "application/json")
+        .await
+        .assert_no_content();
+
+    app.assert_database_missing("sessions", json!({ "user_id": regular.id }))
+        .await;
+
+    app.get("/users")
+        .with_cookies_from(&alice_login)
+        .header("accept", "application/json")
+        .await
+        .assert_unauthorized();
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn login_rate_limits_failed_attempts_and_recovers_after_travel(app: Application) -> laravel::Result<()> {
+    let _user = create!(User {
+        username: "rate_limited",
+        email: "rate_limited@example.com",
+        password: "password123456",
+        role: UserRole::User,
+    })
+    .await?;
+
+    app.freeze_time();
+
+    for _ in 0..10 {
+        app.post("/login")
+            .with_ip([203, 0, 113, 10])
+            .json(json!({
+                "username": "rate_limited",
+                "password": "wrong_password"
+            }))
+            .await
+            .assert_unprocessable();
+    }
+
+    app.post("/login")
+        .with_ip([203, 0, 113, 10])
+        .json(json!({
+            "username": "rate_limited",
+            "password": "wrong_password"
+        }))
+        .await
+        .assert_too_many_requests()
+        .assert_error::<TooManyAttempts>();
+
+    app.post("/login")
+        .with_ip([203, 0, 113, 11])
+        .form([("username", "rate_limited"), ("password", "password123456")])
+        .await
+        .assert_redirect_to("/users");
+
+    app.travel(61.seconds());
+
+    app.post("/login")
+        .with_ip([203, 0, 113, 10])
+        .form([("username", "rate_limited"), ("password", "password123456")])
+        .await
+        .assert_redirect_to("/users");
 
     Ok(())
 }

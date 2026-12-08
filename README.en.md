@@ -13,7 +13,7 @@ Full-stack web application built solely with **Laravel for Rust** (`laravel-rust
 - **Policy-Based Authorization (`#[policy]`)** — Role-based permissions matrix (`admin` and `user`) enforced on the server via `UserPolicy` before every action.
 - **SQLite & Atomic Transactions** — Migrations compiled into the binary (`laravel::db::migrations!`), an idempotent seeder, and user deletion + session cleanup wrapped in `db::transaction`.
 - **MiniJinja Views + Static CSS** — Server-rendered HTML with no additional JavaScript frameworks.
-- **HTTP Integration Tests** — 31 tests using `#[laravel::test]` covering authorization, validation, CSRF, transactional rollback, session rotation, and view rendering.
+- **HTTP Integration Tests** — 33 tests using `#[laravel::test]` covering authorization, validation, CSRF, rate limiting, transactional rollback, session rotation, and view rendering.
 
 ## Project Structure
 
@@ -50,7 +50,7 @@ Full-stack web application built solely with **Laravel for Rust** (`laravel-rust
 │   └── testing.rs              # Test setup (.refresh_database())
 └── tests/
     ├── api.rs                  # 1 test
-    ├── authorization.rs        # 28 tests for policies, roles, CSRF, rollback, and sessions
+    ├── authorization.rs        # 30 tests for policies, roles, CSRF, rate limiting, rollback, and sessions
     └── welcome.rs              # 2 tests
 ```
 
@@ -112,7 +112,7 @@ curl -i -H "Accept: application/json" http://127.0.0.1:8000/users
 ## Useful Commands
 
 ```bash
-# Run all tests (31 tests: api=1, authorization=28, welcome=2)
+# Run all tests (33 tests: api=1, authorization=30, welcome=2)
 cargo test
 
 # Lint and formatting
