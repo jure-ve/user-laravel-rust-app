@@ -2,14 +2,14 @@
 
 **Español** | [English](README.en.md)
 
-Aplicación web full-stack construida únicamente con **Laravel for Rust** (`laravel-rust 0.2.0`, en beta), que implementa autenticación basada en cookies de sesión, CRUD de usuarios sobre SQLite, validación tipada, transacciones atómicas y autorización real en el servidor mediante políticas.
+Aplicación web full-stack construida únicamente con **Laravel for Rust** (`laravel-rust 0.4.0`, en beta), que implementa autenticación basada en cookies de sesión, CRUD de usuarios sobre SQLite, validación tipada, transacciones atómicas y autorización real en el servidor mediante políticas.
 
-> **Nota sobre la versión:** `laravel-rust 0.2.0` se encuentra actualmente en **beta** y requiere **Rust 1.99 o superior**.
+> **Nota sobre la versión:** `laravel-rust 0.4.0` se encuentra actualmente en **beta** y requiere **Rust 1.99 o superior**.
 
 ## Características
 
 - **Autenticación con sesión** — Login por `username` y `logout` con rotación del identificador de sesión, cookies `HttpOnly` / `SameSite=Lax` (`Secure` automático con `https://`), contraseñas hasheadas con bcrypt y rate limiting por usuario e IP.
-- **CRUD de Usuarios y validación tipada** — Listar, crear, editar y eliminar usuarios con protección CSRF (`419` ante peticiones sin token válido), method spoofing (`PUT` / `DELETE`), mínimo de **12 caracteres** al crear o actualizar contraseñas (manteniendo el login compatible con cuentas existentes) y prevención de *mass assignment*.
+- **CRUD de Usuarios y validación tipada** — Listar, crear, editar y eliminar usuarios con protección CSRF (`403` con `TokenMismatch` y `X-CSRF-Error: token-mismatch` ante peticiones sin token válido), method spoofing (`PUT` / `DELETE`), mínimo de **12 caracteres** al crear o actualizar contraseñas (manteniendo el login compatible con cuentas existentes) y prevención de *mass assignment*.
 - **Autorización con Políticas (`#[policy]`)** — Matriz de permisos por rol (`admin` y `user`) verificada en el servidor mediante `UserPolicy` antes de cada acción.
 - **SQLite y transacciones atómicas** — Migraciones compiladas en el binario (`laravel::db::migrations!`), seeder idempotente y eliminación de usuarios + limpieza de sesiones dentro de `db::transaction`.
 - **Vistas MiniJinja + CSS estático** — HTML renderizado en el servidor sin frameworks de JavaScript adicionales.
@@ -123,10 +123,15 @@ cargo fmt --check
 cargo run -- route:list
 ```
 
+## Artículos del Blog
+
+- [Desarrollo Full-Stack en Rust con Laravel for Rust: arquitectura, sesiones y autorización real](https://juredev.com/blog/2026/12/laravel-for-rust-arquitectura-sesiones-autorizacion-real/) — Parte 1: arquitectura, sesiones, políticas y transacciones en esta aplicación.
+- [Testing en Laravel for Rust: HTTP, seguridad, factories y time travel sin salir de `cargo test`](https://juredev.com/blog/2026/12/testing-laravel-rust-http-seguridad-factories-time-travel-cargo-test/) — Parte 2: pruebas de integración HTTP, autorización, CSRF, factories y *time travel*.
+
 ## Recursos y Documentación
 
 - [Laravel for Rust](https://laravel.com/rust)
-- [Documentación de `laravel-rust 0.2.0`](https://docs.rs/laravel-rust/0.2.0)
+- [Documentación de `laravel-rust 0.4.0`](https://docs.rs/laravel-rust/0.4.0)
 - [Repositorio oficial `laravel/rust-framework`](https://github.com/laravel/rust-framework)
 
 ## Licencia

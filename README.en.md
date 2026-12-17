@@ -2,14 +2,14 @@
 
 [Español](README.md) | **English**
 
-Full-stack web application built solely with **Laravel for Rust** (`laravel-rust 0.2.0`, beta), implementing session-cookie authentication, user CRUD on SQLite, typed validation, atomic transactions, and real server-side authorization via policies.
+Full-stack web application built solely with **Laravel for Rust** (`laravel-rust 0.4.0`, beta), implementing session-cookie authentication, user CRUD on SQLite, typed validation, atomic transactions, and real server-side authorization via policies.
 
-> **Version note:** `laravel-rust 0.2.0` is currently in **beta** and requires **Rust 1.99 or newer**.
+> **Version note:** `laravel-rust 0.4.0` is currently in **beta** and requires **Rust 1.99 or newer**.
 
 ## Features
 
 - **Session Authentication** — `username` login and `logout` with session ID rotation, `HttpOnly` / `SameSite=Lax` cookies (`Secure` automatically enabled with `https://`), bcrypt-hashed passwords, and per-user/IP rate limiting.
-- **User CRUD & Typed Validation** — List, create, edit, and delete users with CSRF protection (`419` on requests without a valid token), method spoofing (`PUT` / `DELETE`), a **12-character** minimum when creating or updating passwords (keeping login compatible with existing accounts), and *mass assignment* prevention.
+- **User CRUD & Typed Validation** — List, create, edit, and delete users with CSRF protection (`403` with `TokenMismatch` and `X-CSRF-Error: token-mismatch` on requests without a valid token), method spoofing (`PUT` / `DELETE`), a **12-character** minimum when creating or updating passwords (keeping login compatible with existing accounts), and *mass assignment* prevention.
 - **Policy-Based Authorization (`#[policy]`)** — Role-based permissions matrix (`admin` and `user`) enforced on the server via `UserPolicy` before every action.
 - **SQLite & Atomic Transactions** — Migrations compiled into the binary (`laravel::db::migrations!`), an idempotent seeder, and user deletion + session cleanup wrapped in `db::transaction`.
 - **MiniJinja Views + Static CSS** — Server-rendered HTML with no additional JavaScript frameworks.
@@ -123,10 +123,15 @@ cargo fmt --check
 cargo run -- route:list
 ```
 
+## Blog Articles
+
+- [Full-Stack Web Development in Rust with Laravel for Rust: Architecture, Sessions, and Real Authorization](https://juredev.com/en/blog/2026/full-stack-rust-laravel-sessions-authorization/) — Part 1: architecture, sessions, policies, and transactions in this application.
+- [Testing in Laravel for Rust: HTTP, Security, Factories, and Time Travel Inside `cargo test`](https://juredev.com/en/blog/2026/testing-in-laravel-for-rust-http-factories-time-travel/) — Part 2: HTTP integration tests, authorization, CSRF, factories, and time travel.
+
 ## Resources & Documentation
 
 - [Laravel for Rust](https://laravel.com/rust) — official framework website.
-- [`laravel-rust 0.2.0` Documentation](https://docs.rs/laravel-rust/0.2.0) — API reference on docs.rs.
+- [`laravel-rust 0.4.0` Documentation](https://docs.rs/laravel-rust/0.4.0) — API reference on docs.rs.
 - [Official `laravel/rust-framework` Repository](https://github.com/laravel/rust-framework) — framework source code and guides bundled in the crate.
 
 ## License
