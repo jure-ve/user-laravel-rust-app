@@ -1,4 +1,5 @@
 use app::models::{User, UserPolicy, UserRole};
+use laravel::http::middleware::TokenMismatch;
 use laravel::model::create;
 use laravel::rate_limit::TooManyAttempts;
 use laravel::testing::prelude::*;
@@ -505,7 +506,8 @@ async fn cross_site_mutation_is_rejected(app: Application) -> laravel::Result<()
         .acting_as(&admin)
         .header("sec-fetch-site", "cross-site")
         .await
-        .assert_status(419);
+        .assert_forbidden()
+        .assert_error::<TokenMismatch>();
 
     app.assert_model_exists(&regular).await;
     Ok(())
